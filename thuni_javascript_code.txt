@@ -1,0 +1,21 @@
+const items=[
+{id:1,name:"Classic Cotton Shirt",price:799,cat:"Men",img:"https://images.unsplash.com/photo-1603252109303-2751441dd157?w=700"},
+{id:2,name:"Everyday Summer Dress",price:1299,cat:"Women",img:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=700"},
+{id:3,name:"Essential T-Shirt",price:499,cat:"Men",img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700"},
+{id:4,name:"Casual Women's Top",price:699,cat:"Women",img:"https://images.unsplash.com/photo-1551163943-3f6a855d1153?w=700"},
+{id:5,name:"Classic Denim Jeans",price:999,cat:"Men",img:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=700"},
+{id:6,name:"Traditional Style",price:1499,cat:"Women",img:"https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=700"},
+{id:7,name:"Relaxed Fit Shirt",price:899,cat:"Men",img:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=700"},
+{id:8,name:"Chic Everyday Outfit",price:1099,cat:"Women",img:"https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=700"}
+];
+let category="All",cart=JSON.parse(localStorage.getItem("thuni-demo-cart")||"[]");
+function renderFilters(){document.getElementById("filters").innerHTML=["All","Men","Women"].map(c=>`<button class="filter ${category===c?"active":""}" onclick="setCategory('${c}')">${c}</button>`).join("")}
+function setCategory(c){category=c;renderFilters();renderProducts()}
+function renderProducts(){let q=document.getElementById("search").value.toLowerCase();let shown=items.filter(p=>(category==="All"||p.cat===category)&&p.name.toLowerCase().includes(q));document.getElementById("products").innerHTML=shown.length?shown.map(p=>`<article class="card"><img src="${p.img}" alt="${p.name}" loading="lazy"><div class="details"><h3>${p.name}</h3><p class="price">₹${p.price.toLocaleString("en-IN")}</p><button class="add" onclick="add(${p.id})">ADD TO BAG +</button></div></article>`).join(""):'<p class="empty">No matching products found.</p>'}
+function add(id){let p=cart.find(x=>x.id===id);p?p.qty++:cart.push({id,qty:1});save();toggleCart(true)}
+function save(){localStorage.setItem("thuni-demo-cart",JSON.stringify(cart));renderCart()}
+function renderCart(){let total=0,count=0;let html=cart.map(x=>{let p=items.find(i=>i.id===x.id);if(!p)return"";total+=p.price*x.qty;count+=x.qty;return `<div class="cart-row"><div><b>${p.name}</b><br>₹${p.price} × ${x.qty}</div><div class="qty"><button onclick="change(${x.id},-1)">−</button>${x.qty}<button onclick="change(${x.id},1)">+</button></div></div>`}).join("");document.getElementById("cartItems").innerHTML=html||'<div class="empty">Your bag is empty.</div>';document.getElementById("count").textContent=count;document.getElementById("total").textContent=total.toLocaleString("en-IN")}
+function change(id,n){let p=cart.find(x=>x.id===id);if(!p)return;p.qty+=n;if(p.qty<=0)cart=cart.filter(x=>x.id!==id);save()}
+function toggleCart(force){let open=force===true||!document.getElementById("drawer").classList.contains("show");document.getElementById("drawer").classList.toggle("show",open);document.getElementById("overlay").classList.toggle("show",open)}
+function demoCheckout(){if(!cart.length){alert("Your bag is empty.");return}alert("This is a demo website. No real order has been placed.");cart=[];save();toggleCart(false)}
+renderFilters();renderProducts();renderCart();
